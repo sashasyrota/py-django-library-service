@@ -1,9 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.shortcuts import render
-from rest_framework import generics, status, mixins
-from rest_framework.generics import GenericAPIView, CreateAPIView, ListAPIView, UpdateAPIView, DestroyAPIView
+from rest_framework import mixins
+from rest_framework.generics import CreateAPIView
 
-from rest_framework.viewsets import ModelViewSet, GenericViewSet
+from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from users_service_api.serializers import UserSerializer
