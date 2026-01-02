@@ -40,7 +40,8 @@ INSTALLED_APPS = [
     "books_service_api",
     "rest_framework",
     'rest_framework_simplejwt',
-    "users_service_api"
+    "users_service_api",
+    "borrowing_service_api"
 ]
 
 MIDDLEWARE = [
