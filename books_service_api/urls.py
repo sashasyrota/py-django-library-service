@@ -7,6 +7,6 @@ app_name = "books_service_api"
 
 router = DefaultRouter()
 
-router.register("books", BookViewSet)
+router.register("", BookViewSet)
 
 urlpatterns = router.urls
