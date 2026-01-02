@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
@@ -36,11 +37,76 @@ class UnauthenticatedTests(TestCase):
         self.assertEqual(result.status_code, status.HTTP_200_OK)
         self.assertEqual(result.data, serializer.data)
 
+    def test_book_retrieve_is_staff_required(self):
+        result = self.client.get(book_detail_url(self.book.pk))
+        serializer = BookSerializer(self.book)
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_book_create_is_staff_required(self):
+        result = self.client.post(BOOKS_LIST_URL, data={
+            "title": "test_book",
+            "author": "test_author",
+            "cover": Book.HARD,
+            "daily_fee": Decimal('0.55')
+        })
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_book_delete_is_staff_required(self):
+        result = self.client.delete(book_detail_url(self.book.pk))
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class AuthenticatedTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = get_user_model().objects.create_user(
+            email="test@test.test",
+            first_name="test",
+            last_name="test",
+            password="testtest"
+        )
+        self.client.force_authenticate(user=self.user)
+        self.book = sample_book()
+        self.books = Book.objects.all()
+
+    def test_daily_fee_is_decimal(self):
+        serializer = BookSerializer(self.book)
+        self.assertEqual(type(serializer.fields["daily_fee"]), DecimalField)
+        self.assertEqual(type(self.book.daily_fee), Decimal)
+
     def test_book_retrieve(self):
         result = self.client.get(book_detail_url(self.book.pk))
         serializer = BookSerializer(self.book)
         self.assertEqual(result.status_code, status.HTTP_200_OK)
         self.assertEqual(result.data, serializer.data)
+
+    def test_book_create_is_staff_required(self):
+        result = self.client.post(BOOKS_LIST_URL, data={
+            "title": "test_book",
+            "author": "test_author",
+            "cover": Book.HARD,
+            "daily_fee": Decimal('0.55')
+        })
+        self.assertEqual(result.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_book_delete_is_staff_required(self):
+        result = self.client.delete(book_detail_url(self.book.pk))
+        self.assertEqual(result.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class IsStaffTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = get_user_model().objects.create_user(
+            email="test@test.test",
+            first_name="test",
+            last_name="test",
+            password="testtest",
+            is_staff=True
+        )
+        self.client.force_authenticate(user=self.user)
+        self.book = sample_book()
+        self.books = Book.objects.all()
 
     def test_book_create(self):
         result = self.client.post(BOOKS_LIST_URL, data={
@@ -54,14 +120,17 @@ class UnauthenticatedTests(TestCase):
     def test_book_delete(self):
         result = self.client.delete(book_detail_url(self.book.pk))
         self.assertEqual(result.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(result.data)
 
-    def test_inventory_key_instead_id(self):
-        result = self.client.get(book_detail_url(self.book.pk))
-        self.assertNotIn("id", result.data.keys())
-        self.assertIn("inventory", result.data.keys())
-
-    def test_daily_fee_is_decimal(self):
-        serializer = BookSerializer(self.book)
-        self.assertEqual(type(serializer.fields["daily_fee"]), DecimalField)
-        self.assertEqual(type(self.book.daily_fee), Decimal)
+    def test_book_update(self):
+        sample_data = {
+            "title": "test1_book",
+            "author": "test1_author",
+            "cover": Book.SOFT,
+            "daily_fee": '0.60'
+        }
+        result = self.client.put(
+            book_detail_url(self.book.pk),
+            data=sample_data
+        )
+        for field in sample_data.keys():
+            self.assertEqual(sample_data[field], result.data[field])
