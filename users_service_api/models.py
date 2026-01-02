@@ -34,3 +34,7 @@ class User(AbstractUser):
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
+
+    @property
+    def user_info(self):
+        return f"id {self.id}: {self.email} - {self.first_name} {self.last_name}"

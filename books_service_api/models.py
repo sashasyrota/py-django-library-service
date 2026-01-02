@@ -14,3 +14,10 @@ class Book(models.Model):
     author = models.CharField(max_length=64)
     cover = models.CharField(max_length=2, choices=COVER_BOOK_CHOICES)
     daily_fee = models.DecimalField(max_digits=10, decimal_places=2)
+
+    @property
+    def book_info(self):
+        return f"{self.title}: {self.author}, cover: {self.cover}, daily_fee: {self.daily_fee}"
+
+    def __str__(self):
+        return self.book_info
