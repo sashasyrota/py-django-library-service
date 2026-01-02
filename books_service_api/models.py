@@ -1,0 +1,17 @@
+import uuid
+
+from django.db import models
+
+
+class Book(models.Model):
+    HARD = "HD"
+    SOFT = "ST"
+    COVER_BOOK_CHOICES = {
+        HARD: "HARD",
+        SOFT: "SOFT"
+    }
+    inventory = models.BigAutoField(primary_key=True)
+    title = models.CharField(max_length=64)
+    author = models.CharField(max_length=64)
+    cover = models.CharField(max_length=2, choices=COVER_BOOK_CHOICES)
+    daily_fee = models.DecimalField(max_digits=10, decimal_places=2)
