@@ -1,4 +1,5 @@
 from rest_framework import mixins
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
@@ -9,6 +10,7 @@ from borrowing_service_api.serializers import BorrowingSerializer, BorrowingRead
 class BorrowingViewSet(ModelViewSet):
     queryset = Borrowing.objects.all()
     authentication_classes = [JWTAuthentication,]
+    permission_classes = [IsAuthenticated,]
 
     def get_serializer_class(self):
         if self.action in ("list", "retrieve"):

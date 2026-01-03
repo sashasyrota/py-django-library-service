@@ -22,9 +22,9 @@ def borrowing_detail_url(pk: int):
 def sample_borrowing(
         user: get_user_model(),
         book: Book,
-        borrowing_date: date = None,
+        borrowing_date: date | None = None,
         expected_return_date: date = date(2026, 6, 3),
-        actual_return_date: date = date(2026, 6, 3),
+        actual_return_date: date | None = date(2026, 6, 3),
 ):
     return Borrowing.objects.create(
         borrowing_date=borrowing_date,
@@ -42,16 +42,45 @@ class UnauthenticatedTests(TestCase):
         self.borrowing = sample_borrowing(book=self.book, user=self.user)
         self.borrowings = Borrowing.objects.all()
 
-    def test_borrowing_list(self):
+    def test_borrowing_list_authorized_required(self):
         result = self.client.get(BORROWING_LIST_URL)
-        serializer = BorrowingReadSerializer(self.borrowings, many=True)
-        self.assertEqual(result.status_code, status.HTTP_200_OK)
-        self.assertEqual(result.data, serializer.data)
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_borrowing_retrieve(self):
+    def test_borrowing_retrieve_authorized_required(self):
         result = self.client.get(borrowing_detail_url(self.borrowing.pk))
-        serializer = BorrowingReadSerializer(self.borrowing)
-        self.assertEqual(result.status_code, status.HTTP_200_OK)
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_borrowing_create_authorized_required(self):
+        create_data = {
+            "user": self.user.pk,
+            "book": self.book.pk,
+            "expected_return_date": date(2026, 7, 4),
+            "actual_return_date": date(2026, 7, 4)
+        }
+        result = self.client.post(BORROWING_LIST_URL, data=create_data)
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_borrowing_delete_authorized_required(self):
+        result = self.client.delete(borrowing_detail_url(self.borrowing.pk))
+        self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+
+class AuthenticatedTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.client = APIClient()
+        self.book = sample_book()
+        self.user = sample_user()
+        self.user1 = sample_user(email="test1@test.test")
+        self.borrowing = sample_borrowing(book=self.book, user=self.user)
+        self.borrowing1 = sample_borrowing(book=self.book, user=self.user1, actual_return_date=None)
+        self.borrowings = Borrowing.objects.all()
+        self.client.force_authenticate(user=self.user)
+
+    def test_non_admin_see_only_their_borrowings(self):
+        result = self.client.get(BORROWING_LIST_URL)
+        serializer = BorrowingReadSerializer(self.borrowings.filter(user=self.user), many=True)
         self.assertEqual(result.data, serializer.data)
 
     def test_borrowing_create(self):
@@ -64,13 +93,69 @@ class UnauthenticatedTests(TestCase):
         result = self.client.post(BORROWING_LIST_URL, data=create_data)
         self.assertEqual(result.status_code, status.HTTP_201_CREATED)
 
-    def test_borrowing_delete(self):
+    def test_borrowing_retrieve(self):
+        result = self.client.get(borrowing_detail_url(self.borrowing.pk))
+        self.assertEqual(result.status_code, status.HTTP_200_OK)
+
+    def test_borrowing_delete_authorized_required(self):
         result = self.client.delete(borrowing_detail_url(self.borrowing.pk))
         self.assertEqual(result.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(result.data)
 
     def test_detailed_book_info_borrowing_list(self):
         result = self.client.get(borrowing_detail_url(self.borrowing.pk))
         book = self.borrowing.book
         book_info_str = f"{book.title}: {book.author}, cover: {book.cover}, daily_fee: {book.daily_fee}, inventory: {book.inventory}"
         self.assertEqual(result.data["book"], book_info_str)
+
+    def test_is_active_query_param(self):
+        sample_borrowing(
+            book=self.book,
+            user=self.user,
+            actual_return_date=None,
+            expected_return_date=date(2026, 6, 5)
+        )
+        result = self.client.get(
+            BORROWING_LIST_URL,
+            query_params={"is_active": "True"}
+        )
+        serializer = BorrowingReadSerializer(
+            Borrowing.objects.filter(
+                actual_return_date=None,
+                user=self.user
+            ),
+            many=True
+        )
+        self.assertEqual(result.data, serializer.data)
+
+
+class IsStaffTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.client = APIClient()
+        self.book = sample_book()
+        self.user = sample_user()
+        self.user.is_staff = True
+        self.user1 = sample_user(email="test1@test.test")
+        self.borrowing = sample_borrowing(book=self.book, user=self.user)
+        self.borrowing1 = sample_borrowing(book=self.book, user=self.user1, actual_return_date=None)
+        self.borrowings = Borrowing.objects.all()
+        self.client.force_authenticate(user=self.user)
+
+    def test_admin_see_all_borrowings(self):
+        result = self.client.get(BORROWING_LIST_URL)
+        serializer = BorrowingReadSerializer(
+            self.borrowings, many=True
+        )
+        self.assertEqual(result.data, serializer.data)
+
+    def test_filtering_by_user_id(self):
+        result = self.client.get(
+            BORROWING_LIST_URL,
+            query_params={"user_id": self.user1.pk}
+        )
+        serializer = BorrowingReadSerializer(
+            self.borrowings.filter(
+                user=self.user1
+            ), many=True
+        )
+        self.assertEqual(result.data, serializer.data)
