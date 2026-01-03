@@ -104,7 +104,7 @@ class AuthenticatedTests(TestCase):
     def test_detailed_book_info_borrowing_list(self):
         result = self.client.get(borrowing_detail_url(self.borrowing.pk))
         book = self.borrowing.book
-        book_info_str = f"{book.title}: {book.author}, cover: {book.cover}, daily_fee: {book.daily_fee}, inventory: {book.inventory}"
+        book_info_str = f"{book.id}: {book.title}: {book.author}, cover: {book.cover}, daily_fee: {book.daily_fee}, inventory: {book.inventory}"
         self.assertEqual(result.data["book"], book_info_str)
 
     def test_is_active_query_param(self):

@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.db import transaction
 from rest_framework import serializers
 
@@ -8,7 +10,7 @@ from borrowing_service_api.models import Borrowing
 class BorrowingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Borrowing
-        fields = ("borrowing_date", "expected_return_date", "actual_return_date", "book")
+        fields = ("id", "borrowing_date", "expected_return_date", "actual_return_date", "book")
 
 
 class BorrowingReadSerializer(BorrowingSerializer):
@@ -35,3 +37,22 @@ class BorrowingCreateSerializer(BorrowingSerializer):
                 return borrowing
         except Exception as er:
             raise serializers.ValidationError(er)
+
+
+class BorrowingReturnSerializer(serializers.ModelSerializer):
+    actual_return_date = serializers.DateField()
+    class Meta:
+        model = Borrowing
+        fields = ("actual_return_date",)
+
+    def update(self, instance, validated_data):
+        instance.book.inventory += 1
+        instance.actual_return_date = validated_data["actual_return_date"]
+        instance.save()
+        instance.book.save()
+        return instance
+
+    def validate(self, attrs):
+        if self.instance.actual_return_date:
+            raise serializers.ValidationError("This borrowing was be returned")
+        return attrs
