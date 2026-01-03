@@ -8,7 +8,7 @@ from borrowing_service_api.serializers import BorrowingSerializer, BorrowingRead
 
 class BorrowingViewSet(ModelViewSet):
     queryset = Borrowing.objects.all()
-    # authentication_classes = [JWTAuthentication,]
+    authentication_classes = [JWTAuthentication,]
 
     def get_serializer_class(self):
         if self.action in ("list", "retrieve"):
@@ -16,3 +16,6 @@ class BorrowingViewSet(ModelViewSet):
         elif self.action == "create":
             return BorrowingCreateSerializer
         return BorrowingSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
