@@ -8,7 +8,7 @@ from users_service_api.models import User
 class Borrowing(models.Model):
     borrowing_date = models.DateField(auto_now_add=True)
     expected_return_date = models.DateField()
-    actual_return_date = models.DateField()
+    actual_return_date = models.DateField(null=True)
     book = models.ForeignKey(Book, related_name="borrowing", on_delete=CASCADE)
     user = models.ForeignKey(User, related_name="borrowing", on_delete=CASCADE)
 

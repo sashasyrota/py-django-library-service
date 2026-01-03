@@ -17,5 +17,19 @@ class BorrowingViewSet(ModelViewSet):
             return BorrowingCreateSerializer
         return BorrowingSerializer
 
+    def get_queryset(self):
+        user = self.request.user
+        queryset = Borrowing.objects.all()
+        query_params_request = self.request.query_params
+        query_is_active = query_params_request.get("is_active")
+        query_user_id = query_params_request.get("user_id")
+        if query_is_active:
+            queryset = queryset.filter(actual_return_date=None)
+        if not user.is_staff:
+            return queryset.filter(user=user)
+        if query_user_id:
+            return queryset.filter(user__id=query_user_id)
+        return queryset
+
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
