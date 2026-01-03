@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 from books_service_api.models import Book
 from books_service_api.tests import sample_book
 from borrowing_service_api.models import Borrowing
-from borrowing_service_api.serializers import BorrowingSerializer, BorrowingReadSerializer
+from borrowing_service_api.serializers import BorrowingSerializer, BorrowingReadSerializer, BorrowingReturnSerializer
 from users_service_api.tests import sample_user
 
 BORROWING_LIST_URL = reverse("borrowing_service_api:borrowing-list")
@@ -126,6 +126,29 @@ class AuthenticatedTests(TestCase):
             many=True
         )
         self.assertEqual(result.data, serializer.data)
+
+    def test_borrowing_return_only_once(self):
+        data = {"actual_return_date": "2025-12-12"}
+        another_data = {"actual_return_date": "2025-12-13"}
+        borrowing = sample_borrowing(book=self.book, user=self.user, actual_return_date=None)
+        url = f"{borrowing_detail_url(borrowing.pk)}return_borrowing/"
+        result1 = self.client.patch(url, data=data)
+        borrowing = Borrowing.objects.get(pk=borrowing.pk)
+        serializer = BorrowingReturnSerializer(borrowing)
+        result2 = self.client.patch(url, data=another_data)
+        self.assertEqual(result1.status_code, status.HTTP_200_OK)
+        self.assertEqual(serializer.data["actual_return_date"], data["actual_return_date"])
+        self.assertEqual(result2.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_after_return_inventory_added(self):
+        data = {"actual_return_date": "2025-12-12"}
+        borrowing = sample_borrowing(book=self.book, user=self.user, actual_return_date=None)
+        url = f"{borrowing_detail_url(borrowing.pk)}return_borrowing/"
+        inventory_before_return = borrowing.book.inventory
+        self.client.patch(url, data=data)
+        borrowing = Borrowing.objects.get(pk=borrowing.pk)
+        inventory_after_return = borrowing.book.inventory
+        self.assertEqual(inventory_after_return, inventory_before_return + 1)
 
 
 class IsStaffTests(TestCase):
