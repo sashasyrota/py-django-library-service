@@ -1,3 +1,76 @@
-from django.test import TestCase
+from datetime import date
 
-# Create your tests here.
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APIClient
+
+from books_service_api.models import Book
+from books_service_api.tests import sample_book
+from borrowing_service_api.models import Borrowing
+from borrowing_service_api.serializers import BorrowingSerializer, BorrowingReadSerializer
+from users_service_api.tests import sample_user
+
+BORROWING_LIST_URL = reverse("borrowing_service_api:borrowing-list")
+
+
+def borrowing_detail_url(pk: int):
+    return reverse("borrowing_service_api:borrowing-detail", args={pk})
+
+
+def sample_borrowing(
+        user: get_user_model(),
+        book: Book,
+        borrowing_date: date = None,
+        expected_return_date: date = date(2026, 6, 3),
+        actual_return_date: date = date(2026, 6, 3),
+):
+    return Borrowing.objects.create(
+        borrowing_date=borrowing_date,
+        expected_return_date=expected_return_date,
+        actual_return_date=actual_return_date,
+        book=book,
+        user=user
+    )
+
+class UnauthenticatedTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.book = sample_book()
+        self.user = sample_user()
+        self.borrowing = sample_borrowing(book=self.book, user=self.user)
+        self.borrowings = Borrowing.objects.all()
+
+    def test_borrowing_list(self):
+        result = self.client.get(BORROWING_LIST_URL)
+        serializer = BorrowingReadSerializer(self.borrowings, many=True)
+        self.assertEqual(result.status_code, status.HTTP_200_OK)
+        self.assertEqual(result.data, serializer.data)
+
+    def test_borrowing_retrieve(self):
+        result = self.client.get(borrowing_detail_url(self.borrowing.pk))
+        serializer = BorrowingReadSerializer(self.borrowing)
+        self.assertEqual(result.status_code, status.HTTP_200_OK)
+        self.assertEqual(result.data, serializer.data)
+
+    def test_borrowing_create(self):
+        create_data = {
+            "user": self.user.pk,
+            "book": self.book.pk,
+            "expected_return_date": date(2026, 7, 4),
+            "actual_return_date": date(2026, 7, 4)
+        }
+        result = self.client.post(BORROWING_LIST_URL, data=create_data)
+        self.assertEqual(result.status_code, status.HTTP_201_CREATED)
+
+    def test_borrowing_delete(self):
+        result = self.client.delete(borrowing_detail_url(self.borrowing.pk))
+        self.assertEqual(result.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(result.data)
+
+    def test_detailed_book_info_borrowing_list(self):
+        result = self.client.get(borrowing_detail_url(self.borrowing.pk))
+        book = self.borrowing.book
+        book_info_str = f"{book.title}: {book.author}, cover: {book.cover}, daily_fee: {book.daily_fee}, inventory: {book.inventory}"
+        self.assertEqual(result.data["book"], book_info_str)

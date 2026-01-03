@@ -3,7 +3,7 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from borrowing_service_api.models import Borrowing
-from borrowing_service_api.serializers import BorrowingSerializer, BorrowingReadSerializer
+from borrowing_service_api.serializers import BorrowingSerializer, BorrowingReadSerializer, BorrowingCreateSerializer
 
 
 class BorrowingViewSet(ModelViewSet):
@@ -11,6 +11,8 @@ class BorrowingViewSet(ModelViewSet):
     # authentication_classes = [JWTAuthentication,]
 
     def get_serializer_class(self):
-        if self.action == "list":
+        if self.action in ("list", "retrieve"):
             return BorrowingReadSerializer
+        elif self.action == "create":
+            return BorrowingCreateSerializer
         return BorrowingSerializer

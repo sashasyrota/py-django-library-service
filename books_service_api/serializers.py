@@ -11,4 +11,4 @@ COVER_BOOK_CHOISES = (
 class BookSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
-        fields = ("inventory", "title", "author", "cover", "daily_fee")
+        fields = ("id", "inventory", "title", "author", "cover", "daily_fee")

@@ -21,9 +21,18 @@ def sample_book(**kwargs):
     return Book.objects.create(
         title="test_title",
         author="test_author",
+        inventory=1,
         cover=Book.HARD,
         daily_fee=Decimal('0.55')
     )
+
+data={
+    "title": "test_book",
+    "author": "test_author",
+    "cover": Book.HARD,
+    "inventory": 1,
+    "daily_fee": Decimal('0.55')
+}
 
 class UnauthenticatedTests(TestCase):
     def setUp(self):
@@ -43,12 +52,7 @@ class UnauthenticatedTests(TestCase):
         self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_book_create_is_staff_required(self):
-        result = self.client.post(BOOKS_LIST_URL, data={
-            "title": "test_book",
-            "author": "test_author",
-            "cover": Book.HARD,
-            "daily_fee": Decimal('0.55')
-        })
+        result = self.client.post(BOOKS_LIST_URL, data=data)
         self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_book_delete_is_staff_required(self):
@@ -81,12 +85,7 @@ class AuthenticatedTests(TestCase):
         self.assertEqual(result.data, serializer.data)
 
     def test_book_create_is_staff_required(self):
-        result = self.client.post(BOOKS_LIST_URL, data={
-            "title": "test_book",
-            "author": "test_author",
-            "cover": Book.HARD,
-            "daily_fee": Decimal('0.55')
-        })
+        result = self.client.post(BOOKS_LIST_URL, data=data)
         self.assertEqual(result.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_book_delete_is_staff_required(self):
@@ -109,12 +108,7 @@ class IsStaffTests(TestCase):
         self.books = Book.objects.all()
 
     def test_book_create(self):
-        result = self.client.post(BOOKS_LIST_URL, data={
-            "title": "test_book",
-            "author": "test_author",
-            "cover": Book.HARD,
-            "daily_fee": Decimal('0.55')
-        })
+        result = self.client.post(BOOKS_LIST_URL, data=data)
         self.assertEqual(result.status_code, status.HTTP_201_CREATED)
 
     def test_book_delete(self):
@@ -122,15 +116,16 @@ class IsStaffTests(TestCase):
         self.assertEqual(result.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_book_update(self):
-        sample_data = {
+        update_data = {
             "title": "test1_book",
             "author": "test1_author",
             "cover": Book.SOFT,
+            "inventory": 2,
             "daily_fee": '0.60'
         }
         result = self.client.put(
             book_detail_url(self.book.pk),
-            data=sample_data
+            data=update_data
         )
-        for field in sample_data.keys():
-            self.assertEqual(sample_data[field], result.data[field])
+        for field in update_data.keys():
+            self.assertEqual(update_data[field], result.data[field])

@@ -9,5 +9,10 @@ class Borrowing(models.Model):
     borrowing_date = models.DateField(auto_now_add=True)
     expected_return_date = models.DateField()
     actual_return_date = models.DateField()
-    book = models.OneToOneField(Book, related_name="borrowing", on_delete=CASCADE)
+    book = models.ForeignKey(Book, related_name="borrowing", on_delete=CASCADE)
     user = models.ForeignKey(User, related_name="borrowing", on_delete=CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["borrowing_date", "expected_return_date", "actual_return_date"], name="unique_borrowing"),
+        ]
