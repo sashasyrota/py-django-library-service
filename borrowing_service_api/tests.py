@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 from books_service_api.models import Book
 from books_service_api.tests import sample_book
 from borrowing_service_api.models import Borrowing
-from borrowing_service_api.serializers import BorrowingSerializer, BorrowingReadSerializer, BorrowingReturnSerializer
+from borrowing_service_api.serializers import BorrowingReadSerializer, BorrowingReturnSerializer
 from users_service_api.tests import sample_user
 
 BORROWING_LIST_URL = reverse("borrowing_service_api:borrowing-list")

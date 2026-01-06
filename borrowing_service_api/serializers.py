@@ -1,10 +1,16 @@
-from datetime import date
+import os
 
+import requests
 from django.db import transaction
+from dotenv import load_dotenv
 from rest_framework import serializers
 
 from books_service_api.models import Book
 from borrowing_service_api.models import Borrowing
+
+
+load_dotenv()
+url = f"https://api.telegram.org/bot{os.getenv("BOT_API_KEY")}/sendMessage"
 
 
 class BorrowingSerializer(serializers.ModelSerializer):
@@ -20,7 +26,11 @@ class BorrowingReadSerializer(BorrowingSerializer):
         return obj.book.book_info
 
 
-class BorrowingCreateSerializer(BorrowingSerializer):
+class BorrowingCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Borrowing
+        fields = ("id", "borrowing_date", "expected_return_date", "book")
+
     def validate(self, attrs):
         if not attrs["book"].inventory:
             raise serializers.ValidationError("There is no book in library")
@@ -34,6 +44,10 @@ class BorrowingCreateSerializer(BorrowingSerializer):
                 book.inventory -= 1
                 book.save()
                 borrowing = Borrowing.objects.create(**validated_data)
+                response = requests.post(url=url, data={
+                    "chat_id": os.getenv("CHAT_ID"),
+                    "text": "Borrowing_created"
+                })
                 return borrowing
         except Exception as er:
             raise serializers.ValidationError(er)
