@@ -14,5 +14,12 @@ class Borrowing(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["borrowing_date", "expected_return_date", "actual_return_date"], name="unique_borrowing"),
+            models.UniqueConstraint(
+                fields=[
+                    "borrowing_date",
+                    "expected_return_date",
+                    "actual_return_date"
+                ],
+                name="unique_borrowing"
+            ),
         ]

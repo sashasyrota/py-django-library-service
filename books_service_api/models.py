@@ -17,7 +17,9 @@ class Book(models.Model):
 
     @property
     def book_info(self):
-        return f"{self.id}: {self.title}: {self.author}, cover: {self.cover}, daily_fee: {self.daily_fee}, inventory: {self.inventory}"
+        return (f"{self.id}: {self.title}: {self.author}, "
+                f"cover: {self.cover}, daily_fee: {self.daily_fee}, "
+                f"inventory: {self.inventory}")
 
     def __str__(self):
         return self.book_info

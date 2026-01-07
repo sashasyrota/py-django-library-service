@@ -25,6 +25,10 @@ urlpatterns = [
     path("borrowings/", include("borrowing_service_api.urls")),
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     # Optional: Swagger UI and ReDoc views
-    path('api/schema/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path(
+        'api/schema/swagger-ui/',
+        SpectacularSwaggerView.as_view(url_name='schema'),
+        name='swagger-ui'
+    ),
 
 ]

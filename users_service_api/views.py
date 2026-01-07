@@ -20,11 +20,11 @@ class UserCreateAPIView(CreateAPIView):
         )
 
 
-class UserViewSet( mixins.RetrieveModelMixin,
-                   mixins.UpdateModelMixin,
-                   mixins.DestroyModelMixin,
-                   mixins.ListModelMixin,
-                   GenericViewSet):
+class UserViewSet(mixins.RetrieveModelMixin,
+                  mixins.UpdateModelMixin,
+                  mixins.DestroyModelMixin,
+                  mixins.ListModelMixin,
+                  GenericViewSet):
     serializer_class = UserSerializer
     queryset = get_user_model().objects.all()
     authentication_classes = [JWTAuthentication,]

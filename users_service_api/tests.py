@@ -1,13 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from passlib.handlers.pbkdf2 import pbkdf2_sha256
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from users_service_api.serializers import UserSerializer
-#
-from passlib.hash import django_pbkdf2_sha256
 
 
 USERS_LIST_URL = reverse("users_service_api:user-list")
@@ -29,6 +26,7 @@ def sample_user(
         last_name=last_name,
         password=password
     )
+
 
 class UnauthenticatedTests(TestCase):
     def setUp(self):
@@ -64,7 +62,6 @@ class UnauthenticatedTests(TestCase):
         result = self.client.delete(user_detail_url(self.user.pk))
         self.assertEqual(result.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(result.data)
-
 
     def test_email_field_instead_username(self):
         fields = UserSerializer(self.user).fields

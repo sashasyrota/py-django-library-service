@@ -10,13 +10,21 @@ from borrowing_service_api.models import Borrowing
 
 
 load_dotenv()
-url = f"https://api.telegram.org/bot{os.getenv("BOT_API_KEY")}/sendMessage"
+url = (f"https://api.telegram.org/"
+       f"bot{os.getenv("BOT_API_KEY")}/"
+       f"sendMessage")
 
 
 class BorrowingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Borrowing
-        fields = ("id", "borrowing_date", "expected_return_date", "actual_return_date", "book")
+        fields = (
+            "id",
+            "borrowing_date",
+            "expected_return_date",
+            "actual_return_date",
+            "book"
+        )
 
 
 class BorrowingReadSerializer(BorrowingSerializer):
@@ -44,7 +52,7 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
                 book.inventory -= 1
                 book.save()
                 borrowing = Borrowing.objects.create(**validated_data)
-                response = requests.post(url=url, data={
+                requests.post(url=url, data={
                     "chat_id": os.getenv("CHAT_ID"),
                     "text": "Borrowing_created"
                 })
@@ -55,6 +63,7 @@ class BorrowingCreateSerializer(serializers.ModelSerializer):
 
 class BorrowingReturnSerializer(serializers.ModelSerializer):
     actual_return_date = serializers.DateField()
+
     class Meta:
         model = Borrowing
         fields = ("actual_return_date",)

@@ -6,6 +6,7 @@ from books_service_api.models import Book
 from books_service_api.permissions import IsAdminOrReadOnly
 from books_service_api.serializers import BookSerializer
 
+
 class BookViewSet(viewsets.ModelViewSet):
     serializer_class = BookSerializer
     queryset = Book.objects.all()

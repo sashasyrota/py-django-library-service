@@ -37,4 +37,5 @@ class User(AbstractUser):
 
     @property
     def user_info(self):
-        return f"id {self.id}: {self.email} - {self.first_name} {self.last_name}"
+        return \
+            f"id {self.id}: {self.email} - {self.first_name} {self.last_name}"

@@ -1,7 +1,5 @@
-from logging import raiseExceptions
-
 from drf_spectacular.utils import extend_schema, OpenApiParameter
-from rest_framework import mixins, status
+from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -9,8 +7,12 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from borrowing_service_api.models import Borrowing
-from borrowing_service_api.serializers import (BorrowingSerializer, BorrowingReadSerializer, BorrowingCreateSerializer,
-                                               BorrowingReturnSerializer)
+from borrowing_service_api.serializers import (
+    BorrowingSerializer,
+    BorrowingReadSerializer,
+    BorrowingCreateSerializer,
+    BorrowingReturnSerializer
+)
 
 
 class BorrowingViewSet(ModelViewSet):
@@ -54,11 +56,20 @@ class BorrowingViewSet(ModelViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
     @extend_schema(
             parameters=[
-                OpenApiParameter(name='is_active', description='Filter by not returned borrowings', required=False, type=str),
-                OpenApiParameter(name='user_id', description='Filter by user_id for admin users', required=False, type=int),
+                OpenApiParameter(
+                    name='is_active',
+                    description='Filter by not returned borrowings',
+                    required=False,
+                    type=str
+                ),
+                OpenApiParameter(
+                    name='user_id',
+                    description='Filter by user_id for admin users',
+                    required=False,
+                    type=int
+                ),
             ],
     )
     def list(self, request):

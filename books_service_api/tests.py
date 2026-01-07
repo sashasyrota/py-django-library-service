@@ -26,13 +26,15 @@ def sample_book(**kwargs):
         daily_fee=Decimal('0.55')
     )
 
-data={
+
+data = {
     "title": "test_book",
     "author": "test_author",
     "cover": Book.HARD,
     "inventory": 1,
     "daily_fee": Decimal('0.55')
 }
+
 
 class UnauthenticatedTests(TestCase):
     def setUp(self):
@@ -48,7 +50,7 @@ class UnauthenticatedTests(TestCase):
 
     def test_book_retrieve_is_staff_required(self):
         result = self.client.get(book_detail_url(self.book.pk))
-        serializer = BookSerializer(self.book)
+        BookSerializer(self.book)
         self.assertEqual(result.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_book_create_is_staff_required(self):
