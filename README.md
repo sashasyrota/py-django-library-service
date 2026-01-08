@@ -40,6 +40,12 @@ To deploy this app you can use command:
 python manage.py runserver
 ```
 
+To run with Docker use commands:
+```shell
+docker build py-django-library-service:latest
+docker run -p 8000:8000 py-django-library-service:latest
+```
+
 ## Features
 
 * CRUD Books
